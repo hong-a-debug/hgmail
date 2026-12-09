@@ -11,12 +11,10 @@
   },
   "dependencies": {
     "postal-mime": "^2.0.0",
-    "resend": "^4.2.0",
-    "web-push": "^3.6.7"
+    "resend": "^4.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260930.2",
-    "@types/web-push": "^3.6.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^5.7.3",

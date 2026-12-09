@@ -27,6 +27,21 @@ header .badge {
 }
 header .badge.clickable { cursor: pointer; }
 header .badge.clickable:hover { background: rgba(255,255,255,0.3); }
+.language-switch {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 20;
+    padding: 8px 14px;
+    border: 1px solid #667eea;
+    border-radius: 20px;
+    background: white;
+    color: #4c5fc4;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.language-switch:hover { background: #f0f2ff; }
 .container {
     display: grid;
     grid-template-columns: 320px 1fr;

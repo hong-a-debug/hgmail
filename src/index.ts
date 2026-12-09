@@ -14,8 +14,6 @@ import {
     hashPassword,
     verifyPassword,
     updateUserPassword,
-    markUserConfirmed,
-    isUserConfirmed,
 } from './auth';
 import {
     verifyRegCode,
@@ -36,6 +34,20 @@ import styleCss from './style.css';
 import appJs from './app.js';
 
 const HTML_TEMPLATE = template;
+
+function getHtmlTemplate(env: Env): string {
+    const entities: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    };
+    const escapeAttribute = (value: string) => value.replace(/[&<>"']/g, char => entities[char]);
+    return HTML_TEMPLATE
+        .replace('__PWA_SHORT_NAME__', escapeAttribute(env.PWA_SHORT_NAME || '邮件'))
+        .replace('__PWA_THEME_COLOR__', escapeAttribute(env.PWA_THEME_COLOR || '#667eea'));
+}
 
 // ============================================================
 // 全局常量
@@ -255,28 +267,6 @@ function rewriteCidUrls(html: string | undefined, attachments: { key: string; co
         out = out.replace(new RegExp(`cid:${escaped}`, 'gi'), url);
     }
     return out;
-}
-
-/** 允许的 Web Push 服务端点（防止把订阅 endpoint 指向任意地址做盲 SSRF） */
-const ALLOWED_PUSH_HOSTS = [
-    'fcm.googleapis.com',
-    'updates.push.services.mozilla.com',
-    'push.services.mozilla.com',
-    'notify.windows.com',
-    'push.apple.com',
-    'web.push.apple.com'
-];
-
-function isAllowedPushEndpoint(endpoint: string): boolean {
-    if (!endpoint) return false;
-    try {
-        const url = new URL(endpoint);
-        if (url.protocol !== 'https:') return false;
-        const host = url.hostname.toLowerCase();
-        return ALLOWED_PUSH_HOSTS.some(allowed => host === allowed || host.endsWith(`.${allowed}`));
-    } catch {
-        return false;
-    }
 }
 
 /** 附件下载响应：默认强制 attachment + nosniff；inline=1 时只对图片/音视频内联返回 */
@@ -649,36 +639,11 @@ function shouldSkipAutoReply(
     }
 
     const local = fromAddr.split('@')[0];
-    if (['mailer-daemon', 'postmaster', 'noreply', 'no-reply', 'donotreply', 'abuse'].includes(local)) {
+    if (['mailer-daemon', 'postmaster', 'noreply', 'no-reply', 'no-relpy', 'donotreply', 'abuse'].includes(local)) {
         return { skip: true, reason: `发件人是无人值守地址 ${local}` };
     }
 
     return { skip: false };
-}
-
-// ============================================================
-// 发送 Web Push 通知
-// ============================================================
-async function sendPushNotification(
-    env: Env,
-    subscription: any,
-    title: string,
-    from: string
-): Promise<void> {
-    const webpush = await import('web-push');
-    webpush.default.setVapidDetails(
-        `mailto:admin@${env.DOMAIN}`,
-        env.VAPID_PUBLIC_KEY,
-        env.VAPID_PRIVATE_KEY
-    );
-    const payload = JSON.stringify({
-        title: '📧 新邮件',
-        body: `${from}: ${title}`,
-        url: '/'
-    });
-    await webpush.default.sendNotification(subscription, payload, {
-        TTL: 60 * 60
-    });
 }
 
 // ============================================================
@@ -781,29 +746,6 @@ const worker = {
             // 用户邮件列表
             for (const recipient of recipients) {
                 await appendToIndex(env, env.EMAIL_USER, `user:${recipient}:list`, summary, MAX_INDEXED_MAILS);
-            }
-
-            // 推送通知
-            for (const recipient of recipients) {
-                const subJson = await env.EMAIL_USER.get(`push:${recipient}`);
-                if (!subJson) continue;
-                try {
-                    const subscription = JSON.parse(subJson);
-                    await sendPushNotification(
-                        env,
-                        subscription,
-                        parsed.subject || '(无主题)',
-                        parsed.from
-                    );
-                } catch (e: any) {
-                    console.error('推送失败:', e);
-                    // 以前用 String(e).includes('410') 判断，既会漏判也会误判
-                    const status = e?.statusCode ?? e?.status;
-                    if (status === 404 || status === 410) {
-                        await env.EMAIL_USER.delete(`push:${recipient}`);
-                        await env.EMAIL_USER.put(`push_failed:${recipient}`, new Date().toISOString());
-                    }
-                }
             }
 
             // 自动回复
@@ -910,7 +852,6 @@ const worker = {
                     regCode: regCodePlain || '暂无注册码',
                     autoReply: settings.autoReply !== undefined ? settings.autoReply : true,
                     sendExternal: settings.sendExternal !== undefined ? settings.sendExternal : true,
-                    requireConfirm: settings.requireConfirm !== undefined ? settings.requireConfirm : false,
                 },
             });
         }
@@ -981,72 +922,17 @@ const worker = {
                     return Response.json({ success: false, error: '该邮箱已注册' }, { status: 400 });
                 }
 
-                // 是否需要邮箱确认：管理员开启了该选项、配置了发信能力，且不是首个管理员。
-                // 首个管理员永远跳过（确认邮件会投递回本系统，而他在确认前根本登录不进去）。
-                const needsConfirm = role !== 'admin'
-                    && !!env.RESEND_API_KEY
-                    && (await env.EMAIL_USER.get('admin:require_confirm') === 'true');
-
-                await createUser(env, email, await hashPassword(password), role, !needsConfirm, recoveryEmail);
+                await createUser(env, email, await hashPassword(password), role, recoveryEmail);
 
                 if (role === 'admin') {
                     await setAdminExists(env, true);
                     await generateRegCode(env);
                 }
 
-                if (needsConfirm && env.RESEND_API_KEY) {
-                    const token = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, '');
-                    await env.EMAIL_USER.put(
-                        `confirm:${token}`,
-                        JSON.stringify({ email, created_at: new Date().toISOString() }),
-                        { expirationTtl: 24 * 60 * 60 }
-                    );
-                    const link = `${url.origin}/?confirm=${token}`;
-                    const prefix = sanitizeSenderPrefix(await env.EMAIL_USER.get('admin:sender_prefix'));
-                    await sendEmail(
-                        env.RESEND_API_KEY,
-                        `${prefix}@${env.DOMAIN}`,
-                        email,
-                        '确认你的邮箱',
-                        `<div style="font-family:sans-serif;max-width:560px;line-height:1.7;">
-                            <p>感谢注册。请点击下面的链接确认这个邮箱，之后才能登录。</p>
-                            <p><a href="${link}" style="color:#667eea;">点这里确认邮箱</a></p>
-                            <p style="color:#888;font-size:13px;">链接 24 小时内有效。</p>
-                        </div>`,
-                        `确认邮箱：${link}`
-                    );
-                }
-
-                return Response.json({ success: true, email, role, needsConfirm });
+                return Response.json({ success: true, email, role });
             } catch (error) {
                 console.error('注册失败:', error);
                 return Response.json({ success: false, error: '注册失败，请稍后重试' }, { status: 500 });
-            }
-        }
-
-        // ============================================================
-        // 确认注册邮箱
-        // ============================================================
-        if (path === '/register/confirm' && request.method === 'POST') {
-            try {
-                const body = await request.json() as { token?: string };
-                const token = String(body.token || '').trim();
-                if (!token) return Response.json({ success: false, error: '链接无效' }, { status: 400 });
-
-                const record = safeJsonParse<{ email?: string } | null>(
-                    await env.EMAIL_USER.get(`confirm:${token}`), null
-                );
-                if (!record || !record.email) {
-                    return Response.json({ success: false, error: '链接无效或已过期' }, { status: 400 });
-                }
-
-                const done = await markUserConfirmed(env, record.email);
-                if (!done) return Response.json({ success: false, error: '账号不存在' }, { status: 400 });
-                await env.EMAIL_USER.delete(`confirm:${token}`);
-                return Response.json({ success: true, email: normalizeEmail(record.email) });
-            } catch (error) {
-                console.error('确认邮箱失败:', error);
-                return Response.json({ success: false, error: '确认失败，请稍后重试' }, { status: 500 });
             }
         }
 
@@ -1183,13 +1069,6 @@ const worker = {
                 if (check.needsRehash) {
                     // 旧记录是无盐 sha256，登录成功后顺手升级成 PBKDF2
                     try { await updateUserPassword(env, email, await hashPassword(password)); } catch (e) { console.error('口令升级失败:', e); }
-                }
-
-                if (!isUserConfirmed(user)) {
-                    return Response.json(
-                        { success: false, error: '邮箱尚未确认，请到邮箱点击确认链接后再登录' },
-                        { status: 403 }
-                    );
                 }
 
                 try { await env.EMAIL_USER.delete(throttleKey); } catch { /* ignore */ }
@@ -1334,10 +1213,10 @@ const worker = {
                 if (!session) return Response.json({ success: false, error: '未登录' }, { status: 401 });
                 if (session.role !== 'admin') return Response.json({ success: false, error: '需要管理员权限' }, { status: 403 });
 
-                const body = await request.json() as { title?: string; senderPrefix?: string; autoReply?: boolean; sendExternal?: boolean; requireConfirm?: boolean };
+                const body = await request.json() as { title?: string; senderPrefix?: string; autoReply?: boolean; sendExternal?: boolean };
                 // 口令不再从这里改：改密码统一走 /user/password（校验当前密码后写 user:<email> 记录）。
                 // 旧代码把散列写进 admin:password_hash，而登录从不读这个 key，等于改了个寂寞。
-                await saveAdminSettings(env, body.title, body.senderPrefix, body.autoReply, body.sendExternal, body.requireConfirm);
+                await saveAdminSettings(env, body.title, body.senderPrefix, body.autoReply, body.sendExternal);
                 return Response.json({ success: true });
             } catch (error) {
                 console.error('保存设置失败:', error);
@@ -1813,11 +1692,13 @@ const worker = {
                     return Response.json({ success: false, error: '今日发信额度已用完' }, { status: 429 });
                 }
 
-                const systemSender = `${sanitizeSenderPrefix(await env.EMAIL_USER.get('admin:sender_prefix'))}@${env.DOMAIN}`;
                 const emailDomain = normalizeEmail(session.email.split('@').pop());
-                const sender = session.role !== 'admin' && emailDomain === normalizeEmail(env.DOMAIN)
-                    ? normalizeEmail(session.email)
-                    : systemSender;
+                const systemSender = `${sanitizeSenderPrefix(await env.EMAIL_USER.get('admin:sender_prefix'))}@${env.DOMAIN}`;
+                const sender = session.role === 'admin'
+                    ? `${normalizeEmail(session.email.split('@')[0])}@${normalizeEmail(env.DOMAIN)}`
+                    : emailDomain === normalizeEmail(env.DOMAIN)
+                        ? normalizeEmail(session.email)
+                        : systemSender;
                 const result = await sendEmail(
                     env.RESEND_API_KEY,
                     sender,
@@ -1839,13 +1720,13 @@ const worker = {
 
         if (path === '/manifest.json') {
             const manifest = {
-                name: '红怪邮件',
-                short_name: '邮件',
-                description: '轻量级邮件收发系统',
+                name: env.PWA_NAME || '红怪邮件',
+                short_name: env.PWA_SHORT_NAME || '邮件',
+                description: env.PWA_DESCRIPTION || '轻量级邮件收发系统',
                 start_url: '/',
                 display: 'standalone',
-                background_color: '#667eea',
-                theme_color: '#667eea',
+                background_color: env.PWA_BACKGROUND_COLOR || '#667eea',
+                theme_color: env.PWA_THEME_COLOR || '#667eea',
                 icons: [
                     {
                         src: '/icon.png',
@@ -1878,58 +1759,13 @@ const worker = {
         // mailto 链接跳转
         // ============================================================
         if (path === '/new-email') {
-            return new Response(HTML_TEMPLATE, {
+            return new Response(getHtmlTemplate(env), {
                 headers: {
                     'Content-Type': 'text/html; charset=utf-8',
                     'Cache-Control': 'no-cache'
                 },
             });
         }
-
-        // ============================================================
-        // 获取 VAPID 公钥
-        // ============================================================
-        if (path === '/push/vapid-public-key') {
-            return Response.json({ publicKey: env.VAPID_PUBLIC_KEY });
-        }
-
-        // ============================================================
-        // 保存推送订阅
-        // ============================================================
-        if (path === '/push/subscribe' && request.method === 'POST') {
-            const session = await getSessionFromCookie();
-            if (!session) return Response.json({ error: '未登录' }, { status: 401 });
-
-            try {
-                const subscription = await request.json() as { endpoint?: string };
-                // 只接受指向已知推送服务的 endpoint：以前原样保存，
-                // 收信时会对订阅里的任意 URL 发请求（盲 SSRF）。
-                const endpoint = String(subscription?.endpoint || '');
-                if (!isAllowedPushEndpoint(endpoint)) {
-                    return Response.json({ success: false, error: '推送订阅地址不合法' }, { status: 400 });
-                }
-                await env.EMAIL_USER.put(
-                    `push:${normalizeEmail(session.email)}`,
-                    JSON.stringify(subscription)
-                );
-                await env.EMAIL_USER.delete(`push_failed:${normalizeEmail(session.email)}`);
-                return Response.json({ success: true });
-            } catch (error) {
-                return Response.json({ success: false, error: '订阅数据不合法' }, { status: 400 });
-            }
-        }
-
-        // ============================================================
-        // 取消推送订阅
-        // ============================================================
-        if (path === '/push/unsubscribe' && request.method === 'POST') {
-            const session = await getSessionFromCookie();
-            if (!session) return Response.json({ error: '未登录' }, { status: 401 });
-
-            await env.EMAIL_USER.delete(`push:${normalizeEmail(session.email)}`);
-            return Response.json({ success: true });
-        }
-
 
         // ============================================================
         // PWA 图标
@@ -1940,54 +1776,10 @@ const worker = {
         }
 
         // ============================================================
-        // Service Worker
-        // ============================================================
-        if (path === '/sw.js') {
-            const sw = `self.addEventListener('push', function(event) {
-    let data = { title: '📧 新邮件', body: '你收到了一封新邮件', url: '/' };
-    if (event.data) {
-        try { data = event.data.json(); } catch (e) { data.body = event.data.text(); }
-    }
-    event.waitUntil(
-        self.registration.showNotification(data.title, {
-            body: data.body,
-            icon: '/icon.png',
-            data: { url: data.url || '/' },
-            tag: 'mail-notification',
-            renotify: true
-        })
-    );
-});
-
-self.addEventListener('notificationclick', function(event) {
-    event.notification.close();
-    const url = event.notification.data?.url || '/';
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true })
-            .then(function(clientList) {
-                for (const client of clientList) {
-                    if (client.url.includes(self.location.origin) && 'focus' in client) {
-                        client.navigate(url);
-                        return client.focus();
-                    }
-                }
-                if (clients.openWindow) return clients.openWindow(url);
-            })
-    );
-});`;
-            return new Response(sw, {
-                headers: {
-                    'Content-Type': 'application/javascript; charset=utf-8',
-                    'Cache-Control': 'no-cache'
-                }
-            });
-        }
-
-        // ============================================================
         // 首页
         // ============================================================
         if (path === '/' || path === '') {
-            return new Response(HTML_TEMPLATE, {
+            return new Response(getHtmlTemplate(env), {
                 headers: {
                     'Content-Type': 'text/html; charset=utf-8',
                     // 页面本身不缓存：避免前端与接口契约不一致时出现「旧页面 + 新后端」

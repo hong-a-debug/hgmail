@@ -305,7 +305,7 @@ npm -v     # 显示 10.x.x
 ```
 
 > ⚠️ 仓库里的 `wrangler.toml` 是**占位符模板**，里面的域名和 KV 命名空间 id 都是示例值，
-> 需要按上面几步替换成你自己的再部署。两个敏感值（`RESEND_API_KEY`、`VAPID_PRIVATE_KEY`）
+> 需要按上面几步替换成你自己的再部署。敏感值（`RESEND_API_KEY`）
 > 不要写进文件，用 `npx wrangler secret put` 设置。
 
 ---

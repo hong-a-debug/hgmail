@@ -11,17 +11,19 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icon.png" />
 
     <!-- ===== PWA / Web App ===== -->
-    <meta name="apple-mobile-web-app-title" content="红怪邮件" />
+    <meta name="apple-mobile-web-app-title" content="__PWA_SHORT_NAME__" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#667eea" />
+    <meta name="theme-color" content="__PWA_THEME_COLOR__" />
     <link rel="manifest" href="/manifest.json" />
 
     <!-- ===== 样式 ===== -->
-    <link rel="stylesheet" href="/style.css?v=12" />
+    <link rel="stylesheet" href="/style.css?v=13" />
 </head>
 <body>
+
+<button type="button" class="language-switch" id="languageToggle" data-action="toggleLanguage">English</button>
 
 <!-- ===== 登录页面 ===== -->
 <div id="loginPage" class="auth-page">
@@ -99,13 +101,13 @@
                     <input id="adminTitle" />
                 </div>
                 <div class="field">
-                    <label>发件邮箱</label>
+                    <label>自动回复发件邮箱</label>
                     <div class="email-row">
                         <input id="adminSenderPrefix" placeholder="noreply" />
                         <span>@</span>
                         <span class="domain-part" id="adminSenderDomain">example.com</span>
                     </div>
-                    <div class="field-hint">只能修改 @ 前面的部分</div>
+                    <div class="field-hint">仅用于自动回复；手动发信使用当前登录账号邮箱</div>
                 </div>
                 <div class="field">
                     <label>注册码</label>
@@ -138,26 +140,6 @@
                         </label>
                         <span style="font-size:12px;color:#999;">选「仅本域」后普通用户只能发给本域地址（管理员不受限）</span>
                     </div>
-                </div>
-                <div class="field">
-                    <label>注册需邮箱确认</label>
-                    <div style="display:flex;align-items:center;gap:16px;margin-top:4px;">
-                        <label style="display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer;">
-                            <input type="radio" name="requireConfirm" value="on" /> 需要
-                        </label>
-                        <label style="display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer;">
-                            <input type="radio" name="requireConfirm" value="off" checked /> 不需要
-                        </label>
-                        <span style="font-size:12px;color:#999;">需要时新用户要先点邮件里的确认链接才能登录</span>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>推送通知</label>
-                    <div style="display:flex;gap:8px;margin-top:4px;">
-                        <button data-action="subscribePush" style="padding:8px 16px;background:#27ae60;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;">开启推送</button>
-                        <button data-action="unsubscribePush" style="padding:8px 16px;background:#e74c3c;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;">关闭推送</button>
-                    </div>
-                    <div class="field-hint">开启后收到新邮件会推送通知</div>
                 </div>
                 <div class="field">
                     <label>垃圾邮件隔离区</label>
@@ -239,6 +221,9 @@
         <div class="modal-header"><h3 id="viewSubject">邮件详情</h3><button class="modal-close" data-action="closeView">×</button></div>
         <div style="font-size:14px;color:#666;margin-bottom:8px;"><strong>发件人：</strong><span id="viewFrom">-</span></div>
         <div style="font-size:14px;color:#666;margin-bottom:16px;"><strong>时间：</strong><span id="viewTime">-</span></div>
+        <div id="viewNoReply" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px;line-height:1.6;">
+            此发件地址不接收回复。 This sender does not accept replies.
+        </div>
         <div id="viewBody" style="background:#f8f9fc;padding:16px;border-radius:10px;min-height:100px;white-space:pre-wrap;line-height:1.7;">-</div>
         <div id="viewAttachments" style="margin-top:12px;padding:12px;background:#f8f9fc;border-radius:8px;display:none;">
             <strong style="font-size:14px;">📎 附件</strong>
@@ -278,7 +263,7 @@
         <div style="margin-top:20px;padding-top:16px;border-top:1px solid #eee;">
             <strong style="font-size:14px;color:#c62828;">注销账户</strong>
             <div style="font-size:12px;color:#999;margin:6px 0 10px;line-height:1.6;">
-                将永久删除账户、登录设备和推送设置。只发给你的邮件及附件会删除；多人邮件会为其他收件人保留。此操作不能撤销。
+                将永久删除账户、登录设备和个人数据。只发给你的邮件及附件会删除；多人邮件会为其他收件人保留。此操作不能撤销。
             </div>
             <button class="page-btn" style="color:#c62828;border-color:#e8b4b4;" data-action="openAccountDeleteModal">注销账户</button>
         </div>
@@ -336,6 +321,6 @@
 <!-- 带版本号：浏览器里可能还留着旧的 no-cache 之前的 app.js 缓存，
      换 URL 可以直接绕开，避免「旧前端 + 新后端」导致登录失败。
      以后改动 app.js 只要把这个 v= 的值加一即可。 -->
-<script src="/app.js?v=12"></script>
+<script src="/app.js?v=13"></script>
 </body>
 </html>

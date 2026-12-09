@@ -48,12 +48,6 @@ export interface User {
     password_hash: string;
     role: 'admin' | 'user';
     created_at: string;
-    /**
-     * 邮箱是否已确认。
-     * 老记录没有这个字段，一律视为已确认（不能因为新增校验就把老用户锁在门外）。
-     * 只有管理员打开「注册需邮箱确认」后新注册的用户才会是 false。
-     */
-    confirmed?: boolean;
 }
 
 export interface Session {
@@ -69,6 +63,9 @@ export interface Env {
     RESEND_API_KEY: string;
     DOMAIN: string;
     ADMIN_ACCOUNT: string;
-    VAPID_PUBLIC_KEY: string;
-    VAPID_PRIVATE_KEY: string;
+    PWA_NAME?: string;
+    PWA_SHORT_NAME?: string;
+    PWA_DESCRIPTION?: string;
+    PWA_THEME_COLOR?: string;
+    PWA_BACKGROUND_COLOR?: string;
 }

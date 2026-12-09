@@ -7,6 +7,321 @@ setInterval(warn, 10000);
 
 const $ = id => document.getElementById(id);
 
+const UI_TRANSLATIONS = {
+    '📧 邮件管理': '📧 Mail',
+    '邮箱': 'Email',
+    '密码': 'Password',
+    '登录': 'Sign in',
+    '还没有账号？': "Don't have an account?",
+    '去注册': 'Register',
+    '忘记密码？': 'Forgot password?',
+    '找回密码': 'Reset password',
+    '你的邮箱': 'Your email',
+    '输入注册时使用的登录邮箱；重置链接会发送到你填写的找回邮箱。': 'Enter your sign-in email. The reset link will be sent to your recovery email.',
+    '请设置新密码。': 'Set a new password.',
+    '如果账号已设置找回邮箱，重置链接已发送（30 分钟内有效）；未填写找回邮箱的账号无法通过邮件找回。': 'If a recovery email is configured, a reset link has been sent and is valid for 30 minutes. Accounts without a recovery email cannot reset by email.',
+    '发送重置链接': 'Send reset link',
+    '新密码（至少 6 位）': 'New password (at least 6 characters)',
+    '再输入一次': 'Enter again',
+    '设置新密码': 'Set new password',
+    '返回登录': 'Back to sign in',
+    '注册': 'Register',
+    '登录邮箱前缀（如 alice）': 'Email username (e.g. alice)',
+    '找回邮箱（选填）': 'Recovery email (optional)',
+    '不填写将无法通过邮件找回密码。': 'Without a recovery email, you cannot reset your password by email.',
+    '注册码（第一个用户留空）': 'Registration code (leave blank for the first user)',
+    '已有账号？': 'Already have an account?',
+    '去登录': 'Sign in',
+    '修改自己的密码': 'Change your password',
+    '🔑 修改密码': '🔑 Change password',
+    '🚪 退出': '🚪 Sign out',
+    '✏️ 写新邮件': '✏️ Compose',
+    '⚙️ 系统设置': '⚙️ Settings',
+    '页面标题': 'Page title',
+    '自动回复发件邮箱': 'Auto-reply sender',
+    '仅用于自动回复；手动发信使用当前登录账号邮箱': 'Used for auto-replies only; sent mail uses the signed-in account.',
+    '注册码': 'Registration code',
+    '📋 复制': '📋 Copy',
+    '生成新码': 'Generate code',
+    '自动回复': 'Auto-reply',
+    '开启': 'On',
+    '关闭': 'Off',
+    '关闭后收到邮件不会自动回复': 'Incoming mail will not receive an automatic reply when disabled.',
+    '站外发信': 'External email',
+    '允许': 'Allow',
+    '仅本域': 'This domain only',
+    '选「仅本域」后普通用户只能发给本域地址（管理员不受限）': 'When enabled, regular users can only email this domain (admins are unrestricted).',
+    '垃圾邮件隔离区': 'Spam quarantine',
+    '被判为垃圾的邮件保留在这里，7 天后自动过期。': 'Spam is kept here and deleted after 7 days.',
+    '查看隔离区': 'View quarantine',
+    '发件人封禁': 'Blocked senders',
+    '按邮箱或域名拦截指定发件人的来信。': 'Block incoming mail by email address or domain.',
+    '管理封禁列表': 'Manage blocked senders',
+    '修改密码': 'Change password',
+    '密码在页面右上角的「🔑 修改密码」里改，所有用户（含管理员）都一样。': 'Change your password with the top-right button. This applies to all users, including admins.',
+    '打开修改密码': 'Open password settings',
+    '保存设置': 'Save settings',
+    '📊 统计': '📊 Statistics',
+    '总邮件': 'Total emails',
+    '本页已回复': 'Replied on this page',
+    '💡 点击邮件查看详情': '💡 Select an email to view details',
+    '🔄 自动刷新每 30 秒': '🔄 Refreshes every 30 seconds',
+    '📥 收件箱': '📥 Inbox',
+    '搜索主题 / 发件人 / 内容': 'Search subject / sender / content',
+    '搜索': 'Search',
+    '刷新': 'Refresh',
+    '暂无邮件': 'No emails',
+    '← 上一页': '← Previous',
+    '下一页 →': 'Next →',
+    '✏️ 写邮件': '✏️ Compose email',
+    '收件人': 'To',
+    '主题': 'Subject',
+    '邮件主题': 'Email subject',
+    '内容': 'Message',
+    '← 源码 | 预览 → (右边可直接编辑)': '← HTML source | Preview → (edit on the right)',
+    '写 HTML 源码...': 'Write HTML source...',
+    '👈 左边写源码，或直接在右边编辑文字': '👈 Write HTML on the left or edit text on the right',
+    '📎 附件': '📎 Attachments',
+    '添加': 'Add',
+    '总大小不超过 10MB，支持所有文件格式': 'Total size limit: 10 MB. All file types are supported.',
+    '⚠️ 未配置 Resend API Key，无法发送邮件。': '⚠️ Resend API key is not configured; email cannot be sent.',
+    '请在终端运行：': 'Run this command in a terminal: ',
+    '📤 发送': '📤 Send',
+    '邮件详情': 'Email details',
+    '发件人：': 'From: ',
+    '时间：': 'Date: ',
+    '💬 回复': '💬 Reply',
+    '↪️ 转发': '↪️ Forward',
+    '🗑️ 删除': '🗑️ Delete',
+    '当前密码': 'Current password',
+    '当前使用的密码': 'Current password',
+    '新密码': 'New password',
+    '至少 6 位': 'At least 6 characters',
+    '确认新密码': 'Confirm new password',
+    '修改成功后，其他设备上的登录会全部失效（当前这台保持登录）。': 'Changing your password signs out other devices. This device stays signed in.',
+    '保存新密码': 'Save new password',
+    '登录设备': 'Signed-in devices',
+    '加载中…': 'Loading…',
+    '注销账户': 'Delete account',
+    '将永久删除账户、登录设备和个人数据。只发给你的邮件及附件会删除；多人邮件会为其他收件人保留。此操作不能撤销。': 'Your account, sessions, and personal data will be permanently deleted. Emails sent only to you will be deleted; shared emails remain for other recipients. This cannot be undone.',
+    '账户和仅发给你的邮件将被永久删除。为确认是你本人操作，请输入当前密码，并在下方输入“注销”。': 'Your account and emails sent only to you will be permanently deleted. Enter your password and type "注销" to confirm.',
+    '输入“注销”确认': 'Type "注销" to confirm',
+    '永久注销': 'Permanently delete account',
+    '🚫 垃圾邮件隔离区': '🚫 Spam quarantine',
+    '被判为垃圾的邮件不会直接丢弃，而是保留在这里（7 天后自动过期），': 'Spam is kept here (and expires after 7 days),',
+    '既不进任何人的收件箱，附件也不会写入 R2。': 'excluded from inboxes, and attachments are not saved to R2.',
+    '🚫 发件人封禁': '🚫 Block sender',
+    '封禁后该邮箱或域名发来的邮件会被直接丢弃（连正文都不入库）。': 'Mail from this address or domain will be discarded without being stored.',
+    '封禁域名会连带拦截其所有子域，例如封禁 ': 'Blocking a domain also blocks its subdomains. For example, blocking ',
+    ' 同时拦截 ': ' also blocks ',
+    '邮箱或域名，如 spam@bad.com / bad.com': 'Email or domain, e.g. spam@example.com',
+    '原因（可选）': 'Reason (optional)',
+    '封禁': 'Block',
+    '管理员账号：': 'Admin account: ',
+    '👤 管理员': '👤 Admin',
+    '暂无注册码': 'No registration code',
+    '没有其它登录设备': 'No other signed-in devices',
+    '时间未知': 'Unknown time',
+    '当前设备': 'This device',
+    '退出该设备': 'Sign out device',
+    '隔离区是空的': 'Quarantine is empty',
+    '删除': 'Delete',
+    '暂无封禁记录': 'No blocked senders',
+    '解除': 'Unblock',
+    '大小未知': 'Unknown size',
+    '下载': 'Download',
+    '📋 邮件ID：': '📋 Email ID: ',
+    '请输入邮箱': 'Enter your email.',
+    '请求失败': 'Request failed',
+    '网络错误，请重试': 'Network error. Please try again.',
+    '密码至少 6 位': 'Password must be at least 6 characters.',
+    '两次输入的新密码不一致': 'The new passwords do not match.',
+    '✅ 密码已重置，请用新密码登录': '✅ Password reset. Please sign in with your new password.',
+    '⚠️ 已有管理员，注册码必填': '⚠️ An admin already exists; a registration code is required.',
+    '✅ 第一个用户注册，注册码可留空（自动成为管理员）': '✅ First user: leave the code blank to become the admin.',
+    '请填写完整信息': 'Please complete all fields.',
+    '登录失败': 'Sign-in failed.',
+    '邮箱或密码错误': 'Incorrect email or password.',
+    '尝试过于频繁，请 15 分钟后再试': 'Too many attempts. Try again in 15 minutes.',
+    '当前密码错误': 'Current password is incorrect.',
+    '需要管理员权限': 'Admin privileges are required.',
+    '该邮箱已注册': 'This email is already registered.',
+    '邮箱格式不正确': 'Invalid email address.',
+    '邮箱前缀格式不正确': 'Invalid email username.',
+    '注册码错误': 'Invalid registration code.',
+    '找回密码失败': 'Password reset failed.',
+    '本系统未配置发信能力，无法自助找回，请联系管理员': 'Email sending is not configured. Contact an administrator to reset your password.',
+    '找回链接无效或已过期': 'The reset link is invalid or has expired.',
+    '请填写邮箱前缀和密码': 'Enter an email username and password.',
+    '找回邮箱格式不正确': 'Invalid recovery email.',
+    '请输入注册码': 'Enter a registration code.',
+    '注册失败': 'Registration failed.',
+    '✅ 注册成功！请登录': '✅ Registration successful. Please sign in.',
+    '管理员账号：': 'Admin account: ',
+    '保存失败:': 'Save failed: ',
+    '✅ 设置已保存': '✅ Settings saved.',
+    '加载中…': 'Loading…',
+    '网络错误': 'Network error.',
+    '没有其它登录设备': 'No other signed-in devices.',
+    '时间未知': 'Unknown time',
+    '当前设备': 'This device',
+    '退出该设备': 'Sign out device',
+    '确定要让这个设备退出登录吗？': 'Sign out this device?',
+    '操作失败：': 'Action failed: ',
+    '✅ 该设备已退出': '✅ Device signed out.',
+    '没找到这个设备': 'Device not found.',
+    '隔离区是空的': 'Quarantine is empty.',
+    '确定删除这封隔离邮件吗？': 'Delete this quarantined email?',
+    '删除失败': 'Delete failed.',
+    '已删除': 'Deleted.',
+    '暂无封禁记录': 'No blocked senders.',
+    '请输入要封禁的邮箱或域名': 'Enter an email address or domain to block.',
+    '添加失败': 'Add failed.',
+    '✅ 已封禁': '✅ Sender blocked.',
+    '确定解除对 ': 'Unblock ',
+    ' 的封禁？': '?',
+    '已解除封禁': 'Sender unblocked.',
+    '请填写当前密码和新密码': 'Enter your current and new password.',
+    '新密码至少 6 位': 'New password must be at least 6 characters.',
+    '新密码不能与当前密码相同': 'The new password must differ from the current password.',
+    '✅ 密码已修改，其他设备上的登录已失效': '✅ Password changed. Other devices have been signed out.',
+    '请输入当前密码': 'Enter your current password.',
+    '请输入“注销”确认': 'Type "注销" to confirm.',
+    '注销失败': 'Account deletion failed.',
+    '账户及个人收件箱已注销': 'Account and personal inbox deleted.',
+    '生成失败:': 'Generation failed: ',
+    '✅ 新注册码已生成': '✅ New registration code generated.',
+    '没有可复制的注册码，请先生成': 'No code to copy. Generate one first.',
+    '✅ 注册码已复制': '✅ Registration code copied.',
+    '加载失败': 'Loading failed.',
+    '加载邮件失败:': 'Failed to load email: ',
+    '收件箱空空如也': 'Your inbox is empty.',
+    '✅ 已回复': '✅ Replied',
+    '📩 未回复': '📩 Not replied',
+    '未知': 'Unknown',
+    '无主题': 'No subject',
+    '无内容': 'No content',
+    '加载邮件详情失败': 'Failed to load email details.',
+    '⚠️ 请先配置 Resend API Key': '⚠️ Configure a Resend API key first.',
+    '加载原邮件失败': 'Failed to load the original email.',
+    '该发件地址不接收回复。 This sender does not accept replies.': 'This sender does not accept replies.',
+    '发件人：': 'From: ',
+    '时间：': 'Date: ',
+    '确定要删除这封邮件吗？': 'Delete this email?',
+    '请先选择文件': 'Choose a file first.',
+    '✅ 已添加:': '✅ Added: ',
+    '读取文件失败:': 'Failed to read file: ',
+    '已移除': 'Removed.',
+    '请填写完整信息': 'Please complete all fields.',
+    '发送中...': 'Sending...',
+    '发送失败': 'Send failed.',
+    '管理员': 'Admin'
+};
+
+let interfaceLanguage = localStorage.getItem('mail_language') === 'en' ? 'en' : 'zh';
+const localizedTextNodes = new WeakMap();
+const localizedAttributes = new WeakMap();
+let localizedDocumentTitle = { source: document.title, localized: document.title };
+
+function localizedValue(source) {
+    return interfaceLanguage === 'en' ? translateUiMessage(source) : source;
+}
+
+function translateUiMessage(message) {
+    const text = String(message);
+    if (interfaceLanguage !== 'en') return text;
+    if (UI_TRANSLATIONS[text]) return UI_TRANSLATIONS[text];
+    const prefixes = Object.keys(UI_TRANSLATIONS)
+        .filter(key => key.length > 3 && text.startsWith(key))
+        .sort((a, b) => b.length - a.length);
+    if (!prefixes.length) return text;
+    const prefix = prefixes[0];
+    let remainder = text.slice(prefix.length);
+    if (prefix === '确定解除对 ' && remainder.endsWith(' 的封禁？')) {
+        remainder = remainder.slice(0, -' 的封禁？'.length) + '?';
+    }
+    return UI_TRANSLATIONS[prefix] + remainder;
+}
+
+const nativeAlert = window.alert.bind(window);
+const nativeConfirm = window.confirm.bind(window);
+window.alert = message => nativeAlert(translateUiMessage(message));
+window.confirm = message => nativeConfirm(translateUiMessage(message));
+
+function applyInterfaceLanguage() {
+    document.documentElement.lang = interfaceLanguage === 'en' ? 'en' : 'zh-CN';
+    const titleSource = localizedDocumentTitle.localized === document.title
+        ? localizedDocumentTitle.source
+        : document.title;
+    const titleValue = localizedValue(titleSource);
+    localizedDocumentTitle = { source: titleSource, localized: titleValue };
+    if (document.title !== titleValue) document.title = titleValue;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest('script,style,textarea,#composePreview,#viewBody,#viewNoReply,#languageToggle,.mail-item,#viewSubject,#viewFrom,#viewAttachmentList,#spamList,#blockList')) continue;
+        const current = node.data;
+        const state = localizedTextNodes.get(node);
+        const source = state && state.localized === current ? state.source : current;
+        const leading = source.match(/^\s*/)[0];
+        const trailing = source.match(/\s*$/)[0];
+        const value = leading + localizedValue(source.trim()) + trailing;
+        localizedTextNodes.set(node, { source, localized: value });
+        if (value !== current) node.data = value;
+    }
+
+    document.querySelectorAll('[placeholder],[title],[data-placeholder]').forEach(element => {
+        let state = localizedAttributes.get(element);
+        if (!state) {
+            state = new Map();
+            localizedAttributes.set(element, state);
+        }
+        for (const attribute of ['placeholder', 'title', 'data-placeholder']) {
+            if (element.hasAttribute(attribute)) {
+                const current = element.getAttribute(attribute);
+                const previous = state.get(attribute);
+                const source = previous && previous.localized === current ? previous.source : current;
+                const value = localizedValue(source);
+                state.set(attribute, { source, localized: value });
+                if (value !== current) element.setAttribute(attribute, value);
+            }
+        }
+    });
+
+    document.querySelectorAll('[data-ui-message]').forEach(element => {
+        const message = translateUiMessage(element.dataset.uiMessage);
+        if (element.textContent !== message) element.textContent = message;
+    });
+
+    const toggle = $('languageToggle');
+    const toggleLabel = interfaceLanguage === 'en' ? '中文' : 'English';
+    if (toggle && toggle.textContent !== toggleLabel) toggle.textContent = toggleLabel;
+    const noReplyNotice = $('viewNoReply');
+    if (noReplyNotice && noReplyNotice.style.display !== 'none') {
+        const notice = interfaceLanguage === 'en'
+            ? 'This sender does not accept replies.'
+            : '此发件地址不接收回复。';
+        if (noReplyNotice.textContent !== notice) noReplyNotice.textContent = notice;
+    }
+}
+
+function toggleLanguage() {
+    interfaceLanguage = interfaceLanguage === 'en' ? 'zh' : 'en';
+    localStorage.setItem('mail_language', interfaceLanguage);
+    applyInterfaceLanguage();
+    renderMails();
+    updatePager();
+    if ($('viewModal').classList.contains('active') && currentViewId) viewMail(currentViewId);
+    if ($('spamModal').classList.contains('active')) loadSpam();
+    if ($('blockModal').classList.contains('active')) loadBlocks();
+}
+
+const uiTranslationObserver = new MutationObserver(() => applyInterfaceLanguage());
+uiTranslationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
+applyInterfaceLanguage();
+
 // 写邮件预览区的提示文字写在 template.html 的 data-placeholder 上，
 // 由 CSS 的 :empty::before 渲染成灰色提示，不是真实内容：
 // 既不会被当成正文发出去，也不用先删掉才能开始写。
@@ -23,7 +338,8 @@ function isComposePlaceholder(html) {
 
 function showToast(msg, isError = false) {
     const t = $('toast');
-    t.textContent = msg;
+    t.dataset.uiMessage = String(msg);
+    t.textContent = translateUiMessage(msg);
     t.className = 'toast show' + (isError ? ' error' : '');
     clearTimeout(t._hide);
     t._hide = setTimeout(() => t.classList.remove('show'), 3000);
@@ -31,12 +347,15 @@ function showToast(msg, isError = false) {
 
 function showError(elId, msg) {
     const el = $(elId);
-    el.textContent = msg;
+    el.dataset.uiMessage = String(msg);
+    el.textContent = translateUiMessage(msg);
     el.style.display = 'block';
 }
 
 function hideError(elId) {
-    $(elId).style.display = 'none';
+    const el = $(elId);
+    delete el.dataset.uiMessage;
+    el.style.display = 'none';
 }
 
 // ============================================================
@@ -251,7 +570,7 @@ async function register() {
             showError('regError', data.error || '注册失败');
             return;
         }
-        showToast(data.needsConfirm ? '✅ 注册成功，请到邮箱点确认链接后再登录' : '✅ 注册成功！请登录');
+        showToast('✅ 注册成功！请登录');
         showLogin();
         $('loginEmail').value = data.email || `${prefix}@${$('registerDomain').textContent}`;
         $('regPrefix').value = '';
@@ -332,9 +651,6 @@ async function loadMainApp() {
                         if (adminData.settings.sendExternal !== undefined) {
                             document.querySelector('input[name="sendExternal"][value="' + (adminData.settings.sendExternal ? 'on' : 'off') + '"]').checked = true;
                         }
-                        if (adminData.settings.requireConfirm !== undefined) {
-                            document.querySelector('input[name="requireConfirm"][value="' + (adminData.settings.requireConfirm ? 'on' : 'off') + '"]').checked = true;
-                        }
                         if (adminData.settings.title) {
                             document.title = adminData.settings.title;
                             $('headerTitle').textContent = adminData.settings.title;
@@ -363,10 +679,8 @@ async function saveAdminSettings() {
     const senderPrefix = $('adminSenderPrefix').value.trim();
     const autoReply = document.querySelector('input[name="autoReply"]:checked').value === 'on';
     const sendExternal = document.querySelector('input[name="sendExternal"]:checked').value === 'on';
-    const requireConfirm = document.querySelector('input[name="requireConfirm"]:checked').value === 'on';
-
     // 改密码不在这里：走独立的「修改密码」弹窗（/user/password）
-    const payload = { title, senderPrefix, autoReply, sendExternal, requireConfirm };
+    const payload = { title, senderPrefix, autoReply, sendExternal };
 
     try {
         const resp = await fetch('/admin/settings', {
@@ -418,12 +732,12 @@ function closePasswordModal() {
 async function loadSessions() {
     const box = $('sessionList');
     if (!box) return;
-    box.textContent = '加载中…';
+    box.textContent = translateUiMessage('加载中…');
     try {
         const resp = await fetch('/user/sessions');
         const data = await resp.json();
         if (!resp.ok || !data.success) {
-            box.textContent = '加载失败：' + (data.error || resp.status);
+            box.textContent = translateUiMessage('加载失败：') + (data.error || resp.status);
             return;
         }
         renderSessions(data.sessions || []);
@@ -483,17 +797,18 @@ async function loadSpam() {
             return;
         }
         const list = data.mails || [];
-        if (!list.length) { box.textContent = '隔离区是空的'; return; }
+        if (!list.length) { box.textContent = translateUiMessage('隔离区是空的'); return; }
         box.innerHTML = list.map(function (m) {
             return '<div style="padding:8px 0;border-bottom:1px solid #f0f0f0;">'
                 + '<div style="font-size:13px;font-weight:600;">' + escapeHtml(m.subject || '(无主题)') + '</div>'
                 + '<div style="font-size:12px;color:#999;margin-top:2px;">'
                 + escapeHtml(m.from || '') + ' · ' + escapeHtml(formatTime(m.timestamp)) + '</div>'
                 + (m.snippet ? '<div style="font-size:12px;color:#9aa3b2;margin-top:2px;">' + escapeHtml(m.snippet) + '</div>' : '')
-                + '<button class="page-btn" style="margin-top:6px;" data-action="deleteSpam" data-arg="' + escapeHtml(m.id) + '">删除</button>'
+                + '<button class="page-btn" style="margin-top:6px;" data-action="deleteSpam" data-arg="' + escapeHtml(m.id) + '">'
+                + (interfaceLanguage === 'en' ? 'Delete' : '删除') + '</button>'
                 + '</div>';
         }).join('');
-    } catch (e) { box.textContent = '网络错误'; }
+    } catch (e) { box.textContent = translateUiMessage('网络错误'); }
 }
 
 async function deleteSpam(id) {
@@ -522,17 +837,18 @@ function closeBlockModal() {
 async function loadBlocks() {
     const box = $('blockList');
     if (!box) return;
-    box.textContent = '加载中…';
+    box.textContent = translateUiMessage('加载中…');
     try {
         const resp = await fetch('/admin/blocks');
         const data = await resp.json();
         if (!resp.ok || !data.success) {
-            box.textContent = '加载失败：' + (data.error || resp.status);
+            box.textContent = translateUiMessage('加载失败：') + (data.error || resp.status);
             return;
         }
         const list = data.blocks || [];
         if (!list.length) {
-            box.innerHTML = '<div style="color:#999;padding:8px 0;">暂无封禁记录</div>';
+            box.innerHTML = '<div style="color:#999;padding:8px 0;">'
+                + (interfaceLanguage === 'en' ? 'No blocked senders' : '暂无封禁记录') + '</div>';
             return;
         }
         box.innerHTML = list.map(function (b) {
@@ -548,10 +864,10 @@ async function loadBlocks() {
                 + '</div>'
                 + '<button data-action="removeBlock" data-arg="' + escapeHtml(b.target) + '"'
                 + ' style="padding:4px 12px;background:#fff;color:#e74c3c;border:1px solid #e74c3c;border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap;">'
-                + '解除</button>'
+                + (interfaceLanguage === 'en' ? 'Unblock' : '解除') + '</button>'
                 + '</div>';
         }).join('');
-    } catch (e) { box.textContent = '网络错误'; }
+    } catch (e) { box.textContent = translateUiMessage('网络错误'); }
 }
 
 async function addBlock() {
@@ -748,6 +1064,7 @@ let mailPageSize = 20;
 let mailPageCount = 1;
 let mailQuery = '';
 let currentViewId = null;
+let currentViewMail = null;
 const mailListEl = $('mailList');
 
 async function loadMails() {
@@ -774,8 +1091,13 @@ async function loadMails() {
 
 function renderMails() {
     if (mails.length === 0) {
+        const emptyMessage = mailQuery
+            ? (interfaceLanguage === 'en'
+                ? 'No emails match "' + escapeHtml(mailQuery) + '"'
+                : '没有匹配「' + escapeHtml(mailQuery) + '」的邮件')
+            : (interfaceLanguage === 'en' ? 'Your inbox is empty.' : '收件箱空空如也');
         mailListEl.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>'
-            + (mailQuery ? '没有匹配「' + escapeHtml(mailQuery) + '」的邮件' : '收件箱空空如也')
+            + emptyMessage
             + '</p></div>';
         return;
     }
@@ -786,7 +1108,9 @@ function renderMails() {
         var subject = escapeHtml(m.subject || '(无主题)');
         var time = formatTime(m.timestamp);
         var badge = m.status === 'replied' ? 'replied' : '';
-        var badgeText = m.status === 'replied' ? '✅ 已回复' : '📩 未回复';
+        var badgeText = interfaceLanguage === 'en'
+            ? (m.status === 'replied' ? '✅ Replied' : '📩 Not replied')
+            : (m.status === 'replied' ? '✅ 已回复' : '📩 未回复');
         var clip = m.attachmentCount ? ' 📎' : '';
         // 内联 onclick 已全部改为 data-action（配合 CSP 的 script-src 'self'）
         html += '<div class="mail-item" data-action="viewMail" data-arg="' + escapeHtml(m.id) + '">';
@@ -813,7 +1137,9 @@ function updatePager() {
     const info = $('pageInfo');
     if (info) {
         info.textContent = mailPageCount > 0
-            ? `第 ${mailPage} / ${mailPageCount} 页`
+            ? (interfaceLanguage === 'en'
+                ? `Page ${mailPage} / ${mailPageCount}`
+                : `第 ${mailPage} / ${mailPageCount} 页`)
             : '';
     }
     const prev = document.querySelector('[data-action="prevPage"]');
@@ -861,8 +1187,17 @@ function formatTime(ts) {
     if (!ts) return '-';
     try {
         const d = new Date(ts);
-        return d.toLocaleString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const locale = interfaceLanguage === 'en' ? 'en-US' : 'zh-CN';
+        return d.toLocaleString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     } catch { return ts; }
+}
+
+function isNoReplySender(address) {
+    const raw = String(address || '').trim();
+    const match = raw.match(/(?:^|<)\s*([^\s<>]+@[^\s<>]+)\s*>?/);
+    const mailbox = (match ? match[1] : raw).toLowerCase();
+    const localPart = mailbox.split('@')[0];
+    return ['noreply', 'no-reply', 'no-relpy'].includes(localPart);
 }
 
 // ============================================================
@@ -874,9 +1209,20 @@ async function viewMail(id) {
         const resp = await fetch('/mail/' + encodeURIComponent(id));
         if (!resp.ok) throw new Error('加载失败');
         const mail = await resp.json();
-        $('viewSubject').textContent = mail.subject || '(无主题)';
+        currentViewMail = mail;
+        const subject = mail.subject || '(无主题)';
+        const noReply = isNoReplySender(mail.from);
+        $('viewSubject').textContent = noReply
+            ? subject + (interfaceLanguage === 'en' ? ' — No reply' : ' — 不可回复')
+            : subject;
         $('viewFrom').textContent = mail.from || '未知';
         $('viewTime').textContent = formatTime(mail.timestamp);
+        $('viewNoReply').style.display = noReply ? 'block' : 'none';
+        if (noReply) {
+            $('viewNoReply').textContent = interfaceLanguage === 'en'
+                ? 'This sender does not accept replies.'
+                : '此发件地址不接收回复。';
+        }
 
         // 用 iframe 隔离渲染邮件内容
         const mailHtml = mail.html || mail.text || '(无内容)';
@@ -915,7 +1261,8 @@ async function viewMail(id) {
                     ? (att.size / 1024).toFixed(1) + ' KB'
                     : '大小未知';
                 attHtml += '  <span style="font-size:11px;color:#999;">(' + sizeText + ')</span>';
-                attHtml += '  <a href="/attachments/' + encodeURIComponent(att.key) + '" target="_blank" style="font-size:12px;color:#667eea;margin-left:auto;">下载</a>';
+                attHtml += '  <a href="/attachments/' + encodeURIComponent(att.key) + '" target="_blank" style="font-size:12px;color:#667eea;margin-left:auto;">'
+                    + (interfaceLanguage === 'en' ? 'Download' : '下载') + '</a>';
                 attHtml += '</div>';
             }
             attachmentList.innerHTML = attHtml;
@@ -943,11 +1290,16 @@ async function viewMail(id) {
 function closeView() {
     $('viewModal').classList.remove('active');
     currentViewId = null;
+    currentViewMail = null;
 }
 
 /** 回复或转发时打开写信弹窗。mode 为 'reply' 或 'forward' */
 async function openComposeFromMail(mode) {
     if (!currentViewId) return;
+    if (mode === 'reply' && isNoReplySender(currentViewMail && currentViewMail.from)) {
+        showToast('该发件地址不接收回复。 This sender does not accept replies.', true);
+        return;
+    }
     if (!resendConfigured) { showToast('⚠️ 请先配置 Resend API Key', true); return; }
 
     // 列表里只有摘要，正文要按需取
@@ -960,6 +1312,11 @@ async function openComposeFromMail(mode) {
     }
     if (!mail || mail.from === undefined) { showToast('加载原邮件失败', true); return; }
 
+    if (mode === 'reply' && isNoReplySender(mail.from)) {
+        showToast('该发件地址不接收回复。 This sender does not accept replies.', true);
+        return;
+    }
+
     const sourceId = currentViewId;
     closeView();
 
@@ -971,10 +1328,12 @@ async function openComposeFromMail(mode) {
 
     // 邮件正文一律先转义再插入：以前直接拼 innerHTML，
     // 发件人只要在纯文本正文里写 <img onerror=...> 就能在点「回复」时执行脚本。
-    const header = mode === 'reply' ? '--- 原始邮件 ---' : '--- 转发的邮件 ---';
+    const header = interfaceLanguage === 'en'
+        ? (mode === 'reply' ? '--- Original email ---' : '--- Forwarded email ---')
+        : (mode === 'reply' ? '--- 原始邮件 ---' : '--- 转发的邮件 ---');
     const quoted = '<br><br>' + header + '<br>'
-        + '发件人：' + textToHtml(mail.from || '') + '<br>'
-        + '时间：' + textToHtml(formatTime(mail.timestamp)) + '<br><br>'
+        + (interfaceLanguage === 'en' ? 'From: ' : '发件人：') + textToHtml(mail.from || '') + '<br>'
+        + (interfaceLanguage === 'en' ? 'Date: ' : '时间：') + textToHtml(formatTime(mail.timestamp)) + '<br><br>'
         + textToHtml(mail.text || '');
     $('composeHtml').value = quoted;
     $('composePreview').innerHTML = quoted;
@@ -1128,67 +1487,6 @@ async function sendCompose() {
 }
 
 // ============================================================
-// Web Push 订阅
-// ============================================================
-function urlBase64ToUint8Array(base64String) {
-    const padding = '='.repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding)
-        .replace(/-/g, '+')
-        .replace(/_/g, '/');
-    const rawData = atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-    for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray;
-}
-
-async function subscribePush() {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        showToast('当前浏览器不支持推送通知', true);
-        return;
-    }
-    try {
-        const registration = await navigator.serviceWorker.register('/sw.js');
-        await navigator.serviceWorker.ready;
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-            showToast('你拒绝了通知权限', true);
-            return;
-        }
-        const keyResp = await fetch('/push/vapid-public-key');
-        const { publicKey } = await keyResp.json();
-        const subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(publicKey)
-        });
-        await fetch('/push/subscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(subscription)
-        });
-        showToast('✅ 已开启推送通知');
-    } catch (e) {
-        console.error('推送订阅失败:', e);
-        showToast('推送订阅失败: ' + e.message, true);
-    }
-}
-
-async function unsubscribePush() {
-    try {
-        const registration = await navigator.serviceWorker.getRegistration('/sw.js');
-        if (registration) {
-            const subscription = await registration.pushManager.getSubscription();
-            if (subscription) await subscription.unsubscribe();
-        }
-        await fetch('/push/unsubscribe', { method: 'POST' });
-        showToast('已关闭推送通知');
-    } catch (e) {
-        showToast('关闭失败: ' + e.message, true);
-    }
-}
-
-// ============================================================
 // 打开写邮件弹窗并填入收件人（mailto 支持）
 // ============================================================
 function openComposeWithTo(to) {
@@ -1218,10 +1516,31 @@ function openComposeWithTo(to) {
     }
 }
 
+async function unregisterLegacyPushWorkers() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const registration of registrations) {
+            const workers = [registration.active, registration.waiting, registration.installing].filter(Boolean);
+            if (!workers.some(worker => new URL(worker.scriptURL).pathname === '/sw.js')) continue;
+            try {
+                const subscription = await registration.pushManager.getSubscription();
+                if (subscription) await subscription.unsubscribe();
+            } catch (error) {
+                console.warn('取消旧推送订阅失败:', error);
+            }
+            await registration.unregister();
+        }
+    } catch (error) {
+        console.warn('清理旧推送订阅失败:', error);
+    }
+}
+
 // ============================================================
 // 初始化
 // ============================================================
 async function init() {
+    await unregisterLegacyPushWorkers();
     const urlParams = new URLSearchParams(window.location.search);
     const mailtoTo = urlParams.get('to');
     const resetTokenFromUrl = urlParams.get('reset');
@@ -1229,24 +1548,6 @@ async function init() {
     // 从邮件里的重置链接进来：无论有没有登录，都直接进设置新密码的界面
     if (resetTokenFromUrl) {
         showResetConfirm(resetTokenFromUrl);
-        return;
-    }
-
-    // 从邮件里的确认链接进来：调接口确认邮箱，然后回到登录页
-    const confirmToken = urlParams.get('confirm');
-    if (confirmToken) {
-        try {
-            const resp = await fetch('/register/confirm', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token: confirmToken })
-            });
-            const data = await resp.json();
-            showToast(data.success ? '✅ 邮箱已确认，请登录' : ('确认失败：' + (data.error || '')), !data.success);
-        } catch (e) {
-            showToast('确认失败：网络错误', true);
-        }
-        showLogin();
         return;
     }
 
