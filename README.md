@@ -2,6 +2,8 @@
 
 # 📧 邮件系统
 
+[简体中文](README.md) | [English](README_EN.md)
+
 **基于 Cloudflare Workers / KV / R2 / Email Routing 搭建的全功能邮件系统**
 
 [![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hong-a-debug/hgmail)
@@ -20,7 +22,7 @@
 
 ## ✨ 功能特性
 
-> 当前版本 **[v2.2.0](https://github.com/hong-a-debug/hgmail/releases/latest)**。
+> 当前版本 **[v2.3.0](https://github.com/hong-a-debug/hgmail/releases/latest)**。
 > 每个版本的完整变更记录见 [Releases](https://github.com/hong-a-debug/hgmail/releases)。
 
 <table>
