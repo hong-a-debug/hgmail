@@ -187,7 +187,7 @@ npm run dev
 
 The CI workflow runs TypeScript checks, frontend contract checks, and a Wrangler dry-run build on pushes and pull requests.
 
-The detailed deployment-preparation guide is currently available in [Chinese](README_.md).
+Deployment preparation: [English](README_EN_.md) | [简体中文](README_.md).
 
 ## License
 
