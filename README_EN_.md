@@ -162,17 +162,24 @@ Use a Node.js version supported by the current Wrangler release. If the system p
 .
 ├── src/
 │   ├── index.ts           # Worker entry point and HTTP/mail handling
+│   ├── app.js             # Browser frontend script
+│   ├── style.css          # Frontend styles
 │   ├── template.html      # HTML template
 │   ├── auth.ts            # Users, sessions, and password hashing
 │   ├── admin.ts           # Administrator settings and registration codes
 │   ├── attachment.ts      # R2 attachment handling
+│   ├── blocklist.ts       # Email/domain sender blocking
 │   ├── email-parser.ts    # Email parsing and spam filtering
 │   ├── resend-client.ts   # Resend client
 │   ├── utils.ts           # Shared utilities
 │   ├── types.ts           # Type definitions
-│   └── modules.d.ts       # HTML module declarations
+│   └── modules.d.ts       # HTML/CSS/JS text module declarations
+├── scripts/
+│   └── check-frontend.mjs # Frontend syntax, DOM, event, CSP, and version checks
+├── .github/workflows/
+│   └── ci.yml             # CI: tsc, frontend checks, and Wrangler dry run
 ├── wrangler.toml          # Cloudflare config template; replace placeholders
-├── package.json           # Dependencies and commands
+├── package.json           # Dependencies and npm scripts
 ├── tsconfig.json          # TypeScript configuration
 ├── README.md              # Chinese project guide
 ├── README_EN.md           # English project guide

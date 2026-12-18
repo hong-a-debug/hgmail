@@ -283,19 +283,27 @@ npm -v     # 显示 10.x.x
 ```
 .
 ├── src/
-│   ├── index.ts           # Worker 主入口（HTTP 路由 + 内嵌前端脚本）
+│   ├── index.ts           # Worker 主入口（HTTP 路由 + 邮件处理）
+│   ├── app.js             # 前端脚本（浏览器直接执行，不经过 TypeScript）
+│   ├── style.css          # 前端样式
 │   ├── template.html      # 前端 HTML 模板
 │   ├── auth.ts            # 用户/会话管理 + 口令散列（PBKDF2）
 │   ├── admin.ts           # 管理员设置 + 注册码
 │   ├── attachment.ts      # 附件处理（R2 存储）
+│   ├── blocklist.ts       # 发件人封禁（邮箱 / 域名）
 │   ├── email-parser.ts    # 邮件解析 + 垃圾过滤
 │   ├── resend-client.ts   # Resend 发送封装
 │   ├── utils.ts           # SHA256 工具
 │   ├── types.ts           # 类型定义
-│   └── modules.d.ts       # HTML 模块类型声明
+│   └── modules.d.ts       # 文本模块（html/css/js）的类型声明
+├── scripts/
+│   └── check-frontend.mjs # 前端自检：语法 / DOM 契约 / 事件契约 / CSP / 版本号
+├── .github/workflows/
+│   └── ci.yml             # CI：tsc + 前端自检 + 试打包
 ├── wrangler.toml          # Cloudflare 配置（仓库里是占位符模板，需要自己填）
-├── package.json           # 依赖管理
+├── package.json           # 依赖管理与检查脚本
 ├── tsconfig.json          # TypeScript 配置
+├── .npmrc                 # npm peer dependency 配置
 ├── .gitignore             # 忽略 node_modules / .wrangler / .dev.vars
 ├── .gitattributes         # 统一换行符
 ├── README.md              # 主文档

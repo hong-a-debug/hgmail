@@ -454,6 +454,8 @@ const attachments = [];
 ├── .gitattributes         # 统一换行符
 ├── README.md              # 项目说明
 ├── README_.md             # 部署前准备文档
+├── README_EN.md           # 英文项目说明
+├── README_EN_.md          # 英文部署前准备文档
 ├── LICENSE                # 许可证
 └── 部署.bat               # Windows 一键部署脚本
 ```
