@@ -307,6 +307,16 @@ function applyInterfaceLanguage() {
     }
 }
 
+function applyCustomTitle(title) {
+    const value = String(title || '').trim();
+    if (!value) return;
+    document.title = value;
+    ['pageTitle', 'loginTitle', 'headerTitle'].forEach(id => {
+        const element = $(id);
+        if (element) element.textContent = value;
+    });
+}
+
 function toggleLanguage() {
     interfaceLanguage = interfaceLanguage === 'en' ? 'zh' : 'en';
     localStorage.setItem('mail_language', interfaceLanguage);
@@ -620,8 +630,7 @@ async function loadMainApp() {
         if (userData.domain) $('adminSenderDomain').textContent = userData.domain;
 
         if (userData.title) {
-            document.title = userData.title;
-            $('headerTitle').textContent = userData.title;
+            applyCustomTitle(userData.title);
         }
 
         resendConfigured = userData.resendConfigured || false;
@@ -652,8 +661,7 @@ async function loadMainApp() {
                             document.querySelector('input[name="sendExternal"][value="' + (adminData.settings.sendExternal ? 'on' : 'off') + '"]').checked = true;
                         }
                         if (adminData.settings.title) {
-                            document.title = adminData.settings.title;
-                            $('headerTitle').textContent = adminData.settings.title;
+                            applyCustomTitle(adminData.settings.title);
                         }
                     }
                 }
@@ -702,8 +710,7 @@ async function saveAdminSettings() {
                     document.querySelector('input[name="autoReply"][value="' + (adminData.settings.autoReply ? 'on' : 'off') + '"]').checked = true;
                 }
                 if (adminData.settings.title) {
-                    document.title = adminData.settings.title;
-                    $('headerTitle').textContent = adminData.settings.title;
+                    applyCustomTitle(adminData.settings.title);
                 }
             }
         }
@@ -1575,7 +1582,7 @@ async function init() {
     try {
         const resp = await fetch('/no-login/info');
         const data = await resp.json();
-        if (data.title) document.title = data.title;
+        if (data.title) applyCustomTitle(data.title);
         if (data.account) $('loginHint').textContent = '管理员账号：' + data.account;
     } catch { /* ignore */ }
     $('loginPage').style.display = 'flex';
