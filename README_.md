@@ -300,14 +300,16 @@ npm -v     # 显示 10.x.x
 │   └── check-frontend.mjs # 前端自检：语法 / DOM 契约 / 事件契约 / CSP / 版本号
 ├── .github/workflows/
 │   └── ci.yml             # CI：tsc + 前端自检 + 试打包
-├── wrangler.toml          # Cloudflare 配置（仓库里是占位符模板，需要自己填）
-├── package.json           # 依赖管理与检查脚本
+├── wrangler.toml          # Cloudflare 配置（仓库里是占位符模板）
+├── package.json           # 依赖管理与 check 脚本
 ├── tsconfig.json          # TypeScript 配置
-├── .npmrc                 # npm peer dependency 配置
+├── .npmrc                 # 打开 legacy-peer-deps（见下方说明）
 ├── .gitignore             # 忽略 node_modules / .wrangler / .dev.vars
 ├── .gitattributes         # 统一换行符
-├── README.md              # 主文档
-├── README_.md             # 部署前准备文档（本文件）
+├── README.md              # 项目说明
+├── README_.md             # 部署前准备文档
+├── README_EN.md           # 英文项目说明
+├── README_EN_.md          # 英文部署前准备文档
 ├── LICENSE                # 许可证
 └── 部署.bat               # Windows 一键部署脚本
 ```
