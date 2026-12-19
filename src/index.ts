@@ -1811,7 +1811,7 @@ const worker = {
 <head><title>404 Not Found</title></head>
 <body>
 <center><h1>404 Not Found</h1></center>
-<hr><center>hg-chat.win</center>
+<hr><center>${env.DOMAIN}</center>
 </body>
 </html>`, {
 	status: 404,
