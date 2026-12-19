@@ -1807,14 +1807,206 @@ const worker = {
             });
         }
 
-        return new Response(`<html>
-<head><title>404 Not Found</title></head>
+        return new Response(`
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 - Page Not Found</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  transition: .3s;
+}
+
+.container {
+  width: 90%;
+  max-width: 520px;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.number {
+  font-size: clamp(100px, 25vw, 170px);
+  font-weight: 800;
+  letter-spacing: -10px;
+  line-height: 1;
+  margin: 0;
+}
+
+h2 {
+  font-size: 24px;
+  margin: 25px 0 12px;
+}
+
+p {
+  color: #86868b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.actions {
+  margin-top: 30px;
+}
+
+.home {
+  display: inline-block;
+  padding: 12px 26px;
+  background: #0071e3;
+  color: white;
+  text-decoration: none;
+  border-radius: 30px;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.home:hover {
+  background: #0077ed;
+  transform: translateY(-2px);
+}
+
+.language {
+  margin-top: 35px;
+  color: #86868b;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.language span {
+  padding: 5px 10px;
+}
+
+.language span.active {
+  color: #0071e3;
+}
+
+footer {
+  margin-top: 45px;
+  color: #999;
+  font-size: 12px;
+}
+
+footer a {
+  color: #86868b;
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: #0071e3;
+}
+
+footer p {
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #000;
+    color: #f5f5f7;
+  }
+}
+
+@media (max-width: 400px) {
+  .number {
+    letter-spacing: -6px;
+  }
+}
+</style>
+</head>
+
 <body>
-<center><h1>404 Not Found</h1></center>
-<hr><center>${env.DOMAIN}</center>
-<center><a href="https://github.com/hong-a-debug/hgmail" target="_blank">开源项目链接</a></center>
+
+<main class="container">
+
+  <h1 class="number">404</h1>
+
+  <h2 id="title">Page Not Found</h2>
+
+  <p id="description">
+    Sorry, the page you're looking for doesn't exist
+    or may have been moved.
+  </p>
+
+  <div class="actions">
+    <a class="home" id="home" href="${env.DOMAIN}/">
+      Back to Home
+    </a>
+  </div>
+
+  <div class="language">
+    <span id="en" onclick="setLanguage('en')">English</span>
+    <span>|</span>
+    <span id="zh" onclick="setLanguage('zh')">中文</span>
+  </div>
+
+  <footer>
+    <a href="https://github.com/hong-a-debug/hgmail"
+       target="_blank"
+       rel="noopener noreferrer">
+      GitHub Repository
+    </a>
+
+    <p>${env.DOMAIN}</p>
+  </footer>
+
+</main>
+
+<script>
+const translations = {
+  en: {
+    title: "Page Not Found",
+    description: "Sorry, the page you're looking for doesn't exist or may have been moved.",
+    home: "Back to Home"
+  },
+
+  zh: {
+    title: "页面不存在",
+    description: "抱歉，你访问的页面不存在，或者已经被移动。",
+    home: "返回首页"
+  }
+};
+
+function setLanguage(lang) {
+  const t = translations[lang];
+
+  document.documentElement.lang =
+    lang === "zh" ? "zh-CN" : "en";
+
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("description").textContent = t.description;
+  document.getElementById("home").textContent = t.home;
+
+  document.getElementById("en").classList.toggle("active", lang === "en");
+  document.getElementById("zh").classList.toggle("active", lang === "zh");
+
+  document.title = "404 - " + t.title;
+}
+
+const browserLang = navigator.language.toLowerCase();
+
+setLanguage(
+  browserLang.startsWith("zh") ? "zh" : "en"
+);
+</script>
+
 </body>
-</html>`, {
+</html>
+`, {
 	status: 404,
 	headers: { 'Content-Type': 'text/html; charset=utf-8' }
 });
