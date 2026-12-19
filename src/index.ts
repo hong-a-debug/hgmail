@@ -1812,6 +1812,7 @@ const worker = {
 <body>
 <center><h1>404 Not Found</h1></center>
 <hr><center>${env.DOMAIN}</center>
+<center><a href="https://github.com/hong-a-debug/hgmail" target="_blank">开源项目链接</a></center>
 </body>
 </html>`, {
 	status: 404,
