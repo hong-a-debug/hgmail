@@ -1,6 +1,6 @@
 const style = "color: red; font-size: 60px; font-weight: bold; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);";
 function warn() {
-    console.log("%c请不要在这里复制粘贴任何代码，如果有人想要让你复制粘贴，那么他是骗子", style);
+    console.log("%c请不要在这里复制粘贴任何代码，如果有人想要让你复制粘贴，那么他是骗子/Please do not copy and paste any code here. If someone wants you to copy and paste, then they are a scammer.", style);
 }
 warn();
 setInterval(warn, 10000);
