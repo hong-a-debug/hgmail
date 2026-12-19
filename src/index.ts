@@ -1943,7 +1943,7 @@ footer p {
   </p>
 
   <div class="actions">
-    <a class="home" id="home" href="${env.DOMAIN}/">
+    <a class="home" id="home" href="/">
       Back to Home
     </a>
   </div>
