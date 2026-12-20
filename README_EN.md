@@ -18,7 +18,7 @@
 
 ---
 
-> Current version: **[v2.3.0](https://github.com/hong-a-debug/hgmail/releases/latest)**.
+> Current version: **[v2.4.0](https://github.com/hong-a-debug/hgmail/releases/latest)**.
 > See [all releases](https://github.com/hong-a-debug/hgmail/releases) for change history.
 
 ## Features

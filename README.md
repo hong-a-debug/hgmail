@@ -22,7 +22,7 @@
 
 ## ✨ 功能特性
 
-> 当前版本 **[v2.3.0](https://github.com/hong-a-debug/hgmail/releases/latest)**。
+> 当前版本 **[v2.4.0](https://github.com/hong-a-debug/hgmail/releases/latest)**。
 > 每个版本的完整变更记录见 [Releases](https://github.com/hong-a-debug/hgmail/releases)。
 
 <table>
