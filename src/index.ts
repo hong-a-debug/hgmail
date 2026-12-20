@@ -762,6 +762,7 @@ const worker = {
                 await sendAutoReply(env.RESEND_API_KEY, sender, parsed.from, parsed.subject, originalMessageId);
                 const updated = { ...emailData, status: 'replied' as const };
                 await env.EMAIL.put(messageId, JSON.stringify(updated), { expirationTtl: MAIL_TTL_SECONDS });
+                await updateIndexStatus(env, updated);
                 console.log('✅ 邮件已存储并自动回复');
             } else {
                 const why = replyGuard.reason ? `，跳过自动回复: ${replyGuard.reason}` : '';
@@ -1469,8 +1470,8 @@ const worker = {
 
             const mail = safeJsonParse<StoredEmail | null>(data, null);
             if (!mail) return Response.json({ error: '邮件数据损坏' }, { status: 500 });
-            // 普通用户只允许删除发给自己的邮件
-            if (session.role !== 'admin' && normalizeEmail(mail.to) !== normalizeEmail(session.email)) {
+            // 普通用户只允许删除自己能访问的邮件（主收件人或抄送收件人均可）
+            if (session.role !== 'admin' && !canAccessMail(session, mail)) {
                 return Response.json({ error: '无权删除' }, { status: 403 });
             }
 
@@ -1482,7 +1483,7 @@ const worker = {
 
             const all = await readIndex(env, env.EMAIL, '_mail_ids');
             const nextAll = all.filter(e => e.id !== id);
-            await env.EMAIL.put('_mail_ids', JSON.stringify(nextAll));
+            await writeIndexWithRetry(env.EMAIL, '_mail_ids', nextAll);
 
             // 以前只在非管理员删除时清理「当前用户」一个列表，
             // 管理员删除或多人收件时其他用户的列表会残留死条目。
@@ -1619,6 +1620,8 @@ const worker = {
 
             const id = safeDecode(path.replace('/admin/spam/', ''));
             if (!id) return Response.json({ error: '缺少邮件 ID' }, { status: 400 });
+            const existing = await env.EMAIL.get(`spam:${id}`);
+            if (!existing) return Response.json({ error: '隔离邮件不存在' }, { status: 404 });
             await env.EMAIL.delete(`spam:${id}`);
             return Response.json({ success: true });
         }
@@ -1694,11 +1697,9 @@ const worker = {
 
                 const emailDomain = normalizeEmail(session.email.split('@').pop());
                 const systemSender = `${sanitizeSenderPrefix(await env.EMAIL_USER.get('admin:sender_prefix'))}@${env.DOMAIN}`;
-                const sender = session.role === 'admin'
-                    ? `${normalizeEmail(session.email.split('@')[0])}@${normalizeEmail(env.DOMAIN)}`
-                    : emailDomain === normalizeEmail(env.DOMAIN)
-                        ? normalizeEmail(session.email)
-                        : systemSender;
+                const sender = emailDomain === normalizeEmail(env.DOMAIN)
+                    ? normalizeEmail(session.email)
+                    : systemSender;
                 const result = await sendEmail(
                     env.RESEND_API_KEY,
                     sender,
