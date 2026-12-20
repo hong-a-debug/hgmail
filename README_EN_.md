@@ -173,7 +173,8 @@ Use a Node.js version supported by the current Wrangler release. If the system p
 │   ├── resend-client.ts   # Resend client
 │   ├── utils.ts           # Shared utilities
 │   ├── types.ts           # Type definitions
-│   └── modules.d.ts       # HTML/CSS/JS text module declarations
+│   ├── modules.d.ts       # HTML/CSS/JS text module declarations
+│   └── 404.html           # 404 Page
 ├── scripts/
 │   └── check-frontend.mjs # Frontend syntax, DOM, event, CSP, and version checks
 ├── .github/workflows/

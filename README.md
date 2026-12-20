@@ -426,7 +426,7 @@ const attachments = [];
 
 ## 📁 项目结构
 
-```
+```text
 .
 ├── src/
 │   ├── index.ts           # Worker 主入口（HTTP 路由 + 邮件处理）
@@ -441,7 +441,8 @@ const attachments = [];
 │   ├── resend-client.ts   # Resend 发送封装
 │   ├── utils.ts           # SHA256 工具
 │   ├── types.ts           # 类型定义
-│   └── modules.d.ts       # 文本模块（html/css/js）的类型声明
+│   ├── modules.d.ts       # 文本模块（html/css/js）的类型声明
+│   └── 404.html           # 404页面
 ├── scripts/
 │   └── check-frontend.mjs # 前端自检：语法 / DOM 契约 / 事件契约 / CSP / 版本号
 ├── .github/workflows/

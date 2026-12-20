@@ -206,23 +206,20 @@ Deployment preparation: [English](README_EN_.md) | [简体中文](README_.md).
 │   ├── resend-client.ts   # Resend client
 │   ├── utils.ts           # Shared utilities
 │   ├── types.ts           # Type definitions
-│   └── modules.d.ts       # HTML/CSS/JS text module declarations
+│   ├── modules.d.ts       # HTML/CSS/JS text module declarations
+│   └── 404.html           # 404 Page
 ├── scripts/
 │   └── check-frontend.mjs # Frontend syntax, DOM, event, CSP, and version checks
 ├── .github/workflows/
 │   └── ci.yml             # CI: tsc, frontend checks, and Wrangler dry run
-├── wrangler.toml          # Cloudflare config template
+├── wrangler.toml          # Cloudflare config template; replace placeholders
 ├── package.json           # Dependencies and npm scripts
 ├── tsconfig.json          # TypeScript configuration
-├── .npmrc                 # npm peer dependency configuration
-├── .gitignore             # Ignored local state and secrets
-├── .gitattributes         # Consistent line endings
 ├── README.md              # Chinese project guide
-├── README_.md             # Chinese deployment preparation
 ├── README_EN.md           # English project guide
-├── README_EN_.md          # English deployment preparation
-├── LICENSE                # MIT license
-└── 部署.bat               # Windows deployment script
+├── README_.md             # Chinese deployment-preparation guide
+├── README_EN_.md          # English deployment-preparation guide
+└── LICENSE                # License
 ```
 
 ## License

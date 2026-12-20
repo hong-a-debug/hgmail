@@ -63,6 +63,9 @@ export interface Env {
     RESEND_API_KEY: string;
     DOMAIN: string;
     ADMIN_ACCOUNT: string;
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_KEY?: string;
+    VAPID_SUBJECT?: string;
     PWA_NAME?: string;
     PWA_SHORT_NAME?: string;
     PWA_DESCRIPTION?: string;

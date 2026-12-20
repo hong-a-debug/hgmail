@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 - Page Not Found</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    background: #f5f7fa;
+    color: #333;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 520px;
+    width: 100%;
+}
+
+.error-code {
+    font-size: 110px;
+    font-weight: bold;
+    color: #2563eb;
+    margin: 0;
+}
+
+h2 {
+    font-size: 28px;
+    margin: 10px 0;
+}
+
+.description {
+    color: #666;
+    line-height: 1.7;
+    margin: 15px 0 25px;
+}
+
+.home-button {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: .2s;
+}
+
+.home-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.language-switch {
+    margin-top: 25px;
+}
+
+.language-switch button {
+    border: 1px solid #ddd;
+    background: white;
+    padding: 7px 15px;
+    margin: 0 4px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.language-switch button.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+footer {
+    position: fixed;
+    bottom: 18px;
+    left: 0;
+    width: 100%;
+    color: #999;
+    font-size: 13px;
+}
+
+footer p {
+    margin: 5px;
+}
+
+footer a {
+    color: #777;
+    text-decoration: none;
+}
+
+#secretTrigger {
+    cursor: pointer;
+    user-select: none;
+    transition: color .2s;
+}
+
+#secretTrigger:hover {
+    color: #2563eb;
+}
+
+/* 贪吃蛇弹窗 */
+.snake-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, .78);
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+}
+
+.snake-box {
+    width: min(420px, 96vw);
+    background: white;
+    color: #222;
+    padding: 20px;
+    border-radius: 18px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.3);
+}
+
+.snake-box h2 {
+    margin: 0 0 8px;
+}
+
+.snake-score {
+    margin: 8px 0 14px;
+    font-weight: bold;
+}
+
+#snakeCanvas {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 1;
+    margin: auto;
+    background: #151b26;
+    border-radius: 10px;
+}
+
+.snake-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.snake-buttons button,
+.mobile-controls button {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+}
+
+.snake-buttons button:hover,
+.mobile-controls button:hover {
+    background: #1d4ed8;
+}
+
+.snake-tip {
+    font-size: 13px;
+    color: #777;
+    margin: 12px 0 0;
+}
+
+/* 手机方向按钮 */
+.mobile-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(2, 42px);
+    justify-content: center;
+    gap: 5px;
+    margin-top: 12px;
+}
+
+.mobile-controls button {
+    padding: 5px;
+    font-size: 20px;
+}
+
+.mobile-controls .up {
+    grid-column: 2;
+}
+
+.mobile-controls .left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.mobile-controls .down {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+.mobile-controls .right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+@media (max-width: 500px) {
+    .error-code {
+        font-size: 85px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+
+    footer {
+        position: static;
+        margin-top: 50px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <p class="error-code">404</p>
+
+    <h2 id="title">Page Not Found</h2>
+
+    <p class="description" id="description">
+        Sorry, the page you're looking for doesn't exist
+        or may have been moved.
+    </p>
+
+    <a class="home-button"
+       id="homeButton"
+       href="/">
+       Back to Home
+    </a>
+
+    <div class="language-switch">
+        <button id="en" onclick="setLanguage('en')">English</button>
+        <button id="zh" onclick="setLanguage('zh')">中文</button>
+    </div>
+
+</div>
+
+<footer>
+    <p>
+        <a href="https://github.com/hong-a-debug/hgmail"
+           target="_blank">
+           GitHub
+        </a>
+    </p>
+
+    <p id="secretTrigger" title="点击这里有惊喜！">
+        __DOMAIN__
+    </p>
+</footer>
+
+
+<!-- 贪吃蛇游戏 -->
+<div class="snake-modal" id="snakeModal">
+
+    <div class="snake-box">
+
+        <h2>🐍 Snake Game</h2>
+
+        <div class="snake-score">
+            Score: <span id="snakeScore">0</span>
+        </div>
+
+        <canvas id="snakeCanvas"
+                width="360"
+                height="360">
+        </canvas>
+
+        <div class="snake-buttons">
+            <button onclick="startSnake()">重新开始</button>
+            <button onclick="closeSnake()">关闭游戏</button>
+        </div>
+
+        <div class="mobile-controls">
+            <button class="up" onclick="changeDirection(0,-1)">↑</button>
+            <button class="left" onclick="changeDirection(-1,0)">←</button>
+            <button class="down" onclick="changeDirection(0,1)">↓</button>
+            <button class="right" onclick="changeDirection(1,0)">→</button>
+        </div>
+
+        <p class="snake-tip">
+            使用键盘方向键或手机按钮控制蛇移动
+        </p>
+
+    </div>
+</div>
+
+
+<script>
+// ==============================
+// 中英文切换
+// ==============================
+
+const translations = {
+    en: {
+        title: "Page Not Found",
+        description:
+            "Sorry, the page you're looking for doesn't exist or may have been moved.",
+        home: "Back to Home"
+    },
+
+    zh: {
+        title: "页面未找到",
+        description:
+            "抱歉，你访问的页面不存在，或者已经被移动。",
+        home: "返回首页"
+    }
+};
+
+function setLanguage(lang) {
+    const t = translations[lang];
+
+    document.getElementById("title").textContent = t.title;
+    document.getElementById("description").textContent =
+        t.description;
+    document.getElementById("homeButton").textContent = t.home;
+
+    document.getElementById("en").classList.toggle(
+        "active", lang === "en"
+    );
+
+    document.getElementById("zh").classList.toggle(
+        "active", lang === "zh"
+    );
+
+    document.documentElement.lang = lang;
+    document.title = "404 - " + t.title;
+}
+
+const browserLang = navigator.language.toLowerCase();
+
+setLanguage(
+    browserLang.startsWith("zh") ? "zh" : "en"
+);
+
+
+// ==============================
+// 贪吃蛇游戏
+// ==============================
+
+const modal = document.getElementById("snakeModal");
+const canvas = document.getElementById("snakeCanvas");
+const ctx = canvas.getContext("2d");
+
+const gridSize = 20;
+const tileCount = 18;
+
+let snake = [];
+let food = {};
+let direction = {x: 1, y: 0};
+let nextDirection = {x: 1, y: 0};
+let score = 0;
+let timer = null;
+let running = false;
+let gameOver = false;
+
+
+// 打开游戏
+function openSnake() {
+    modal.style.display = "flex";
+    startSnake();
+}
+
+
+// 关闭游戏
+function closeSnake() {
+    modal.style.display = "none";
+    stopSnake();
+}
+
+
+// 停止游戏
+function stopSnake() {
+    clearInterval(timer);
+    timer = null;
+    running = false;
+}
+
+
+// 开始或重新开始
+function startSnake() {
+    stopSnake();
+
+    snake = [
+        {x: 8, y: 9},
+        {x: 7, y: 9},
+        {x: 6, y: 9}
+    ];
+
+    direction = {x: 1, y: 0};
+    nextDirection = {x: 1, y: 0};
+
+    score = 0;
+    gameOver = false;
+
+    document.getElementById("snakeScore").textContent = score;
+
+    createFood();
+    drawSnake();
+
+    running = true;
+    timer = setInterval(moveSnake, 130);
+}
+
+
+// 随机生成食物，避免生成在蛇身上
+function createFood() {
+    let position;
+
+    do {
+        position = {
+            x: Math.floor(Math.random() * tileCount),
+            y: Math.floor(Math.random() * tileCount)
+        };
+    } while (
+        snake.some(part =>
+            part.x === position.x &&
+            part.y === position.y
+        )
+    );
+
+    food = position;
+}
+
+
+// 改变方向
+function changeDirection(x, y) {
+    if (
+        x === -direction.x &&
+        y === -direction.y
+    ) {
+        return;
+    }
+
+    nextDirection = {x, y};
+}
+
+
+// 键盘控制
+document.addEventListener("keydown", function(e) {
+    if (modal.style.display !== "flex") return;
+
+    const keys = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        w: [0, -1],
+        s: [0, 1],
+        a: [-1, 0],
+        d: [1, 0]
+    };
+
+    if (keys[e.key]) {
+        e.preventDefault();
+
+        changeDirection(
+            keys[e.key][0],
+            keys[e.key][1]
+        );
+    }
+});
+
+
+// 游戏主循环
+function moveSnake() {
+    direction = nextDirection;
+
+    const head = {
+        x: snake[0].x + direction.x,
+        y: snake[0].y + direction.y
+    };
+
+    const eating =
+        head.x === food.x &&
+        head.y === food.y;
+
+    // 碰撞检测
+    const hitWall =
+        head.x < 0 ||
+        head.x >= tileCount ||
+        head.y < 0 ||
+        head.y >= tileCount;
+
+    const bodyToCheck = eating
+        ? snake
+        : snake.slice(0, -1);
+
+    const hitBody = bodyToCheck.some(part =>
+        part.x === head.x &&
+        part.y === head.y
+    );
+
+    if (hitWall || hitBody) {
+        endGame();
+        return;
+    }
+
+    snake.unshift(head);
+
+    if (eating) {
+        score += 10;
+
+        document.getElementById("snakeScore").textContent =
+            score;
+
+        createFood();
+
+    } else {
+        snake.pop();
+    }
+
+    drawSnake();
+}
+
+
+// 绘制游戏
+function drawSnake() {
+    ctx.fillStyle = "#151b26";
+    ctx.fillRect(0, 0, 360, 360);
+
+    // 绘制网格
+    ctx.strokeStyle = "rgba(255,255,255,.045)";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= tileCount; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * gridSize, 0);
+        ctx.lineTo(i * gridSize, 360);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i * gridSize);
+        ctx.lineTo(360, i * gridSize);
+        ctx.stroke();
+    }
+
+    // 绘制食物
+    ctx.fillStyle = "#ff5252";
+    ctx.beginPath();
+    ctx.arc(
+        food.x * gridSize + 10,
+        food.y * gridSize + 10,
+        8,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+
+    // 绘制蛇
+    snake.forEach((part, index) => {
+        ctx.fillStyle = index === 0
+            ? "#a3ff8f"
+            : "#35c96b";
+
+        ctx.beginPath();
+        ctx.roundRect(
+            part.x * gridSize + 1,
+            part.y * gridSize + 1,
+            gridSize - 2,
+            gridSize - 2,
+            5
+        );
+        ctx.fill();
+    });
+}
+
+
+// 游戏结束
+function endGame() {
+    stopSnake();
+    gameOver = true;
+
+    drawSnake();
+
+    ctx.fillStyle = "rgba(0,0,0,.65)";
+    ctx.fillRect(0, 130, 360, 100);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 27px Arial";
+    ctx.fillText("游戏结束！", 180, 172);
+
+    ctx.font = "17px Arial";
+    ctx.fillText("最终得分：" + score, 180, 205);
+}
+
+
+// ==============================
+// 隐藏彩蛋入口
+// ==============================
+
+document.getElementById("secretTrigger")
+    .addEventListener("click", openSnake);
+
+
+// 点击弹窗外部关闭
+modal.addEventListener("click", function(e) {
+    if (e.target === modal) {
+        closeSnake();
+    }
+});
+
+
+// ESC 关闭游戏
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" &&
+        modal.style.display === "flex") {
+        closeSnake();
+    }
+});
+</script>
+
+</body>
+</html>
