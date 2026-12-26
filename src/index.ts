@@ -1727,7 +1727,7 @@ const worker = {
                 return Response.json({ success: true, id: result.id });
             } catch (error) {
                 console.error('发信失败:', error);
-                return Response.json({ success: false, error: '发送失败，请稍后重试' }, { status: 500 });
+                return Response.json({ success: false, error: error instanceof Error ? error.message : '发送失败，请稍后重试' }, { status: 500 });
             }
         }
 
