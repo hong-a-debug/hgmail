@@ -1442,7 +1442,7 @@ function removeAttachment(index) {
 // 发送邮件（含附件）
 // ============================================================
 async function sendCompose() {
-    const to = $('composeTo').value.trim();
+    const toRaw = $('composeTo').value.trim();
     const subject = $('composeSubject').value.trim();
 
     if (!resendConfigured) { showToast('⚠️ 请先配置 Resend API Key', true); return; }
@@ -1452,7 +1452,9 @@ async function sendCompose() {
     if (!isComposePlaceholder(previewContent)) $('composeHtml').value = previewContent;
 
     const html = $('composeHtml').value.trim();
-    if (!to || !subject || !html) { showToast('请填写完整信息', true); return; }
+    // 支持多个收件人，用逗号或分号分隔，例如：a@b.com, c@d.com; e@f.com
+    const to = toRaw.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+    if (!to.length || !subject || !html) { showToast('请填写完整信息', true); return; }
 
     const btn = $('composeSendBtn');
     btn.disabled = true;
