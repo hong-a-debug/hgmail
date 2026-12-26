@@ -15,7 +15,7 @@ zone_name = "example.com"
 
 [vars]
 DOMAIN = "example.com"
-ADMIN_ACCOUNT = "admin"
+ADMIN_ACCOUNT = "admin@example.com"
 # Customize installed PWA metadata here.
 PWA_NAME = "My Mail"
 PWA_SHORT_NAME = "Mail"
