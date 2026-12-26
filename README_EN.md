@@ -28,7 +28,7 @@
 - Register multiple users with addresses in the configured `DOMAIN`.
 - Registration does not require email verification. The first registered user becomes the administrator.
 - Switch the interface between Chinese and English; the selection is remembered.
-- Send mail with Resend, including HTML and attachments.
+- Send mail with Resend, including HTML, attachments, and **multiple recipients** (comma or semicolon separated; up to 50 per message).
 - Normal users send from their own address. Administrators send from their signed-in username at `DOMAIN`.
 - Configure PWA name, short name, description, and colors in `wrangler.toml`.
 - Block manual replies and automatic replies to `noreply@`, `no-reply@`, and the common typo `no-relpy@` senders.
