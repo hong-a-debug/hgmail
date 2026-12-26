@@ -1077,11 +1077,23 @@ const worker = {
                 }
 
                 const user = await getUser(env, email);
-                const check = user
-                    ? await verifyPassword(password, user.password_hash)
+                // 向下兼容：旧数据可能只存了前缀（如 user:admin），补全后缀查不到时再试原始输入
+                let loginEmail = email;
+                let loginUser = user;
+                if (!user && email.includes('@')) {
+                    const prefix = email.split('@')[0];
+                    const legacyUser = await getUser(env, prefix);
+                    if (legacyUser) {
+                        loginEmail = prefix;
+                        loginUser = legacyUser;
+                    }
+                }
+
+                const check = loginUser
+                    ? await verifyPassword(password, loginUser.password_hash)
                     : { ok: false, needsRehash: false };
 
-                if (!user || !check.ok) {
+                if (!loginUser || !check.ok) {
                     try { await env.EMAIL_USER.put(throttleKey, String(failCount + 1), { expirationTtl: 900 }); } catch { /* ignore */ }
                     // 统一文案，避免枚举出哪些邮箱已注册
                     return Response.json({ success: false, error: '邮箱或密码错误' }, { status: 400 });
@@ -1089,15 +1101,15 @@ const worker = {
 
                 if (check.needsRehash) {
                     // 旧记录是无盐 sha256，登录成功后顺手升级成 PBKDF2
-                    try { await updateUserPassword(env, email, await hashPassword(password)); } catch (e) { console.error('口令升级失败:', e); }
+                    try { await updateUserPassword(env, loginEmail, await hashPassword(password)); } catch (e) { console.error('口令升级失败:', e); }
                 }
 
                 try { await env.EMAIL_USER.delete(throttleKey); } catch { /* ignore */ }
 
-                const sessionId = await createSession(env, email, user.role);
+                const sessionId = await createSession(env, loginEmail, loginUser.role);
                 // 会话 Cookie 由服务端下发：HttpOnly，前端 JS 读不到
                 return Response.json(
-                    { success: true, role: user.role },
+                    { success: true, role: loginUser.role },
                     { headers: { 'Set-Cookie': sessionCookie(sessionId, 60 * 60 * 24 * 7) } }
                 );
             } catch (error) {
