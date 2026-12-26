@@ -224,4 +224,4 @@ Deployment preparation: [English](README_EN_.md) | [简体中文](README_.md).
 
 ## License
 
-[MIT](LICENSE)
+[MITNC](LICENSE)

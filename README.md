@@ -643,7 +643,7 @@ a@b.com, c@d.com; e@f.com
 
 ## 📝 License
 
-MIT
+MITNC
 
 ---
 
