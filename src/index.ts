@@ -1061,7 +1061,11 @@ const worker = {
         if (path === '/login' && request.method === 'POST') {
             try {
                 const body = await request.json() as { email?: string; password?: string };
-                const email = normalizeEmail(body.email);
+                let email = normalizeEmail(body.email);
+                // 登录时只输入前缀（如 admin），自动补全域名后缀（admin@hg-chat.win）
+                if (email && !email.includes('@')) {
+                    email = normalizeEmail(`${email}@${env.DOMAIN}`);
+                }
                 const password = String(body.password || '');
                 const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
 
@@ -1711,7 +1715,12 @@ const worker = {
                     return Response.json({ success: false, error: '今日发信额度已用完' }, { status: 429 });
                 }
 
-                const sender = normalizeEmail(session.email);
+                const senderRaw = normalizeEmail(session.email);
+                // 发件人必须是合法邮箱格式，否则 Resend 会拒收；
+                // 如果登录邮箱不是完整地址（如只有前缀），回退到系统发件邮箱
+                const sender = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderRaw)
+                    ? senderRaw
+                    : `${sanitizeSenderPrefix(await env.EMAIL_USER.get('admin:sender_prefix'))}@${env.DOMAIN}`;
                 const result = await sendEmail(
                     env.RESEND_API_KEY,
                     sender,
