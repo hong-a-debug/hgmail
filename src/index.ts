@@ -1711,11 +1711,7 @@ const worker = {
                     return Response.json({ success: false, error: '今日发信额度已用完' }, { status: 429 });
                 }
 
-                const emailDomain = normalizeEmail(session.email.split('@').pop());
-                const systemSender = `${sanitizeSenderPrefix(await env.EMAIL_USER.get('admin:sender_prefix'))}@${env.DOMAIN}`;
-                const sender = emailDomain === normalizeEmail(env.DOMAIN)
-                    ? normalizeEmail(session.email)
-                    : systemSender;
+                const sender = normalizeEmail(session.email);
                 const result = await sendEmail(
                     env.RESEND_API_KEY,
                     sender,
